@@ -1,0 +1,9 @@
+{
+  "Repository": "MrSixson/Caspian-AI-Development",
+  "Branch": "automation/bootstrap",
+  "TasksPath": "tasks",
+  "InboxPath": "inbox",
+  "StatePath": "state",
+  "PollIntervalSeconds": 60,
+  "ApiVersion": "2022-11-28"
+}
