@@ -51,8 +51,8 @@ function Invoke-GitHubGet {
 
 function Get-TaskStatus {
     param([string]$Content)
-    $statusMatch = [regex]::Match($Content, '(?im)^\s*[-#]*\s*Status\s*:\s*["'']?([a-z-]+)')
-    $approvalMatch = [regex]::Match($Content, '(?im)^\s*[-#]*\s*Approval\s*:\s*["'']?([a-z-]+)')
+    $statusMatch = [regex]::Match($Content, '(?im)^\s*[-#]*\s*\*{0,2}\s*Status\s*:\s*\*{0,2}\s*["'']?([a-z-]+)')
+    $approvalMatch = [regex]::Match($Content, '(?im)^\s*[-#]*\s*\*{0,2}\s*Approval\s*:\s*\*{0,2}\s*["'']?([a-z-]+)')
     return @{
         Status = if ($statusMatch.Success) { $statusMatch.Groups[1].Value.ToLowerInvariant() } else { "" }
         Approval = if ($approvalMatch.Success) { $approvalMatch.Groups[1].Value.ToLowerInvariant() } else { "" }
@@ -100,7 +100,7 @@ function Save-TaskSafely {
 function Invoke-Poll {
     param($Config, [string]$Token, [string]$Root)
 
-    $repo = [Uri]::EscapeDataString([string]$Config.Repository)
+    $repo = [string]$Config.Repository
     $branch = [Uri]::EscapeDataString([string]$Config.Branch)
     $path = ([string]$Config.TasksPath).Trim("/")
     if ($path -match '(^/|\.\.|\\)') { throw "Unsafe TasksPath in configuration." }
@@ -119,7 +119,9 @@ function Invoke-Poll {
         }
         if ($item.name -in @("README.md", "TEMPLATE.md")) { continue }
 
-        $file = Invoke-GitHubGet -Uri $item.url -Token $Token -ApiVersion $Config.ApiVersion
+        $filePath = [Uri]::EscapeDataString([string]$item.path)
+        $fileUri = "https://api.github.com/repos/$repo/contents/$filePath`?ref=$branch"
+        $file = Invoke-GitHubGet -Uri $fileUri -Token $Token -ApiVersion $Config.ApiVersion
         if ($file.encoding -ne "base64") {
             Write-Log "Skipping $($item.name): unexpected GitHub content encoding." "WARN"
             continue
